@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lección 2: Saludos y Presentaciones | Colegio Escolaris</title>
+    <style>
+        /* --- VARIABLES DE IDENTIDAD VISUAL ESCOLARIS --- */
+        :root {
+            --naranja-quemado: #db6015;
+            --amarillo-dorado: #f7be00;
+            --azul-oscuro: #244b5a;
+            --rojo-ladrillo: #993921;
+            --fondo-azul-claro: #f0f8ff;
+            --blanco: #ffffff;
+            --texto-principal: #333333;
+            --fuente: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* --- RESET Y ESTRUCTURA BASE --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--fuente);
+            background-color: var(--fondo-azul-claro);
+            color: var(--texto-principal);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Evitar scroll global, todo ocurre en el slide */
+        }
+
+        /* --- CONTENEDOR PRINCIPAL (IFRAME SAFE) --- */
+        #app-container {
+            width: 100%;
+            max-width: 900px;
+            height: 95vh; /* Margen vertical seguro */
+            background-color: var(--blanco);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-top: 5px solid var(--naranja-quemado);
+            border-bottom: 5px solid var(--azul-oscuro);
+        }
+
+        /* --- NAVEGACIÓN (FLECHAS LATERALES) --- */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255, 255, 255, 0.8);
+            color: var(--naranja-quemado);
+            border: 2px solid var(--naranja-quemado);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 2rem;
+            z-index: 100;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .nav-arrow:hover {
+            background-color: var(--naranja-quemado);
+            color: var(--blanco);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.left { left: 15px; }
+        .nav-arrow.right { right: 15px; }
+        .nav-arrow.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+            border-color: #ccc;
+            color: #ccc;
+        }
+
+        /* --- BARRA DE PROGRESO --- */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background-color: var(--amarillo-dorado);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* --- SLIDES --- */
+        .slide {
+            flex: 1;
+            display: none; /* Ocultos por defecto */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 80px; /* Margen lateral amplio para no chocar con flechas */
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            overflow-y: auto; /* Scroll interno si el contenido es muy largo en móvil */
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- TIPOGRAFÍA Y ELEMENTOS --- */
+        h1 {
+            color: var(--naranja-quemado);
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: var(--azul-oscuro);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #555;
+            max-width: 700px;
+        }
+
+        .highlight {
+            color: var(--naranja-quemado);
+            font-weight: bold;
+        }
+
+        .phonetic {
+            color: #888;
+            font-style: italic;
+            font-size: 0.9em;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* --- BOTONES DE AUDIO Y ACCIÓN --- */
+        .audio-btn {
+            background-color: var(--azul-oscuro);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .audio-btn:hover {
+            background-color: var(--naranja-quemado);
+            transform: scale(1.05);
+        }
+
+        .btn-action {
+            background-color: var(--naranja-quemado);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+
+        .btn-action:hover {
+            background-color: var(--rojo-ladrillo);
+        }
+
+        /* --- TARJETAS Y CONTENEDORES VISUALES --- */
+        .card-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: white;
+            border-left: 5px solid var(--amarillo-dorado);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 250px;
+            text-align: left;
+        }
+
+        .card h3 {
+            color: var(--azul-oscuro);
+            margin-bottom: 10px;
+        }
+
+        /* --- QUIZ STYLES --- */
+        .quiz-option {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            margin: 10px auto;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--amarillo-dorado);
+            background-color: #fffdf0;
+        }
+
+        .quiz-option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .quiz-option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .feedback-msg {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 10px;
+            border-radius: 5px;
+            display: none; /* Oculto por defecto */
+        }
+        
+        .feedback-success { color: #155724; background-color: #d4edda; }
+        .feedback-error { color: #721c24; background-color: #f8d7da; }
+
+        /* --- ELEMENTOS DECORATIVOS --- */
+        .icon-large {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            color: var(--azul-oscuro);
+        }
+
+        .bubble {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            border: 2px solid var(--azul-oscuro);
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .bubble:hover { transform: scale(1.05); }
+        .bubble.hidden-content span { filter: blur(5px); }
+        .bubble.revealed span { filter: blur(0); }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 600px) {
+            .nav-arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+                background-color: rgba(255,255,255,0.95);
+            }
+            .nav-arrow.left { left: 5px; }
+            .nav-arrow.right { right: 5px; }
+            .slide { padding: 20px 50px; }
+            h1 { font-size: 1.6rem; }
+            h2 { font-size: 1.4rem; }
+            p { font-size: 1rem; }
+            .card { width: 100%; }
+        }
+    </style>
+    <!-- Iconos para ilustración (usando FontAwesome CDN ligero o Emojis para simplicidad y rapidez de carga) -->
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- Navegación -->
+        <div class="nav-arrow left" id="btn-prev" onclick="changeSlide(-1)">&#10094;</div>
+        <div class="nav-arrow right" id="btn-next" onclick="changeSlide(1)">&#10095;</div>
+
+        <!-- Barra de Progreso -->
+        <div class="progress-bar" id="progress-bar"></div>
+
+        <!-- ================= DIAPOSITIVAS ================= -->
+
+        <!-- 1. PORTADA -->
+        <div class="slide active">
+            <div class="icon-large">👋🇺🇸</div>
+            <h1>Greetings & Introductions</h1>
+            <h2 style="color: var(--rojo-ladrillo)">Saludos y Presentaciones</h2>
+            <p style="margin-top: 20px;">
+                Materia: <strong>Inglés</strong> | Grado: <strong>Básico 2</strong><br>
+                Lección: 2
+            </p>
+            <div style="background: var(--fondo-azul-claro); padding: 15px; border-radius: 10px; border: 1px solid var(--azul-oscuro); margin-top: 20px;">
+                <p style="margin:0; font-weight: bold; color: var(--azul-oscuro);">"¡Nunca es tarde para aprender algo nuevo!" 🌟</p>
+            </div>
+            <p style="font-size: 0.9rem; margin-top: 30px; color: #888;">Usa las flechas laterales para avanzar ➡️</p>
+        </div>
+
+        <!-- 2. OBJETIVOS -->
+        <div class="slide">
+            <div class="icon-large">🎯</div>
+            <h2>Objetivos de hoy</h2>
+            <p>Al finalizar esta lección, serás capaz de:</p>
+            <div style="text-align: left; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <ul style="list-style: none;">
+                    <li style="margin-bottom: 15px;">✅ <strong>Saludar y despedirte</strong> en inglés de forma sencilla.</li>
+                    <li style="margin-bottom: 15px;">✅ <strong>Decir tu nombre</strong> y presentarte ante otros.</li>
+                    <li>✅ <strong>Usar palabras de cortesía</strong> como "por favor" y "gracias".</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. ACTIVACIÓN -->
+        <div class="slide">
+            <div class="icon-large">🧠</div>
+            <h2>¿Qué sabes ya?</h2>
+            <p>Seguramente has escuchado estas palabras en películas, canciones o en el trabajo. ¿Las reconoces?</p>
+            
+            <div class="card-container">
+                <div class="bubble" onclick="speak('Hello')">
+                    <strong>Hello</strong> 🔊<br>
+                    <span style="font-size: 0.9rem; color:#666">¿Sabes qué significa?</span>
+                </div>
+                <div class="bubble" onclick="speak('Bye')">
+                    <strong>Bye</strong> 🔊<br>
+                    <span style="font-size: 0.9rem; color:#666">¿Y esta?</span>
+                </div>
+                <div class="bubble" onclick="speak('Please')">
+                    <strong>Please</strong> 🔊<br>
+                    <span style="font-size: 0.9rem; color:#666">¿La has usado?</span>
+                </div>
+            </div>
+            <p style="margin-top: 20px; font-size: 1rem; color: var(--naranja-quemado);">¡Haz clic en las palabras para escuchar cómo suenan!</p>
+        </div>
+
+        <!-- 4. PALABRAS CLAVE -->
+        <div class="slide">
+            <h2>Palabras Clave (Keywords)</h2>
+            <p>Vamos a empezar con lo más básico. Repite después del audio.</p>
+
+            <div class="card-container">
+                <div class="card">
+                    <h3>Hola</h3>
+                    <p style="font-size: 1.5rem; font-weight: bold;">Hello</p>
+                    <span class="phonetic">Pronunciación: /jelou/</span>
+                    <button class="audio-btn" onclick="speak('Hello')">🔊 Escuchar</button>
+                </div>
+                <div class="card">
+                    <h3>Nombre</h3>
+                    <p style="font-size: 1.5rem; font-weight: bold;">Name</p>
+                    <span class="phonetic">Pronunciación: /neim/</span>
+                    <button class="audio-btn" onclick="speak('Name')">🔊 Escuchar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. CONTENIDO: SALUDOS -->
+        <div class="slide">
+            <h2>1. Saludos (Greetings)</h2>
+            <p>Hay formas formales (trabajo, desconocidos) e informales (amigos) de saludar.</p>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%;">
+                <div style="background: white; padding: 15px; border-radius: 8px;">
+                    <h3 style="color: var(--naranja-quemado)">🌞 Formal</h3>
+                    <p><strong>Good morning</strong><br><span class="phonetic">/gud mornin/</span><br>Buenos días</p>
+                    <button class="audio-btn" onclick="speak('Good morning')">🔊</button>
+                    <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+                    <p><strong>Good afternoon</strong><br><span class="phonetic">/gud after-nun/</span><br>Buenas tardes</p>
+                    <button class="audio-btn" onclick="speak('Good afternoon')">🔊</button>
+                </div>
+                
+                <div style="background: white; padding: 15px; border-radius: 8px;">
+                    <h3 style="color: var(--amarillo-dorado)">😎 Informal</h3>
+                    <p><strong>Hi!</strong><br><span class="phonetic">/jai/</span><br>¡Hola!</p>
+                    <button class="audio-btn" onclick="speak('Hi')">🔊</button>
+                    <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+                    <p><strong>Hello!</strong><br><span class="phonetic">/jelou/</span><br>Hola (Estándar)</p>
+                    <button class="audio-btn" onclick="speak('Hello')">🔊</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. CONTENIDO: PRESENTARSE -->
+        <div class="slide">
+            <h2>2. Presentarse (Introductions)</h2>
+            <p>Cuando conoces a alguien, dices tu nombre y preguntas el de la otra persona.</p>
+
+            <div class="card" style="width: 100%; max-width: 500px;">
+                <p>🗣️ <strong>Yo:</strong> My name is Carlos.</p>
+                <button class="audio-btn" onclick="speak('My name is Carlos')">🔊 Escuchar</button>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">(Mi nombre es Carlos)</p>
+
+                <p>🗣️ <strong>Tú:</strong> What is your name?</p>
+                <button class="audio-btn" onclick="speak('What is your name?')">🔊 Escuchar</button>
+                <p style="color: #666; font-size: 0.9rem;">(¿Cuál es tu nombre?)</p>
+            </div>
+            
+            <div style="margin-top: 20px; background: var(--amarillo-dorado); color: var(--texto-principal); padding: 10px; border-radius: 5px;">
+                💡 <strong>Tip:</strong> También puedes decir "I am Carlos" (Yo soy Carlos).
+            </div>
+        </div>
+
+        <!-- 7. CONTENIDO: CORTESÍA -->
+        <div class="slide">
+            <h2>3. Frases de Cortesía</h2>
+            <p>Ser educado abre muchas puertas. Memoriza estas tres palabras mágicas.</p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px;">
+                <div style="background: white; padding: 10px; border-left: 5px solid var(--rojo-ladrillo); border-radius: 5px; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>Please</strong> <span class="phonetic">/plis/</span><br>Por favor
+                    </div>
+                    <button class="audio-btn" onclick="speak('Please')">🔊</button>
+                </div>
+
+                <div style="background: white; padding: 10px; border-left: 5px solid var(--naranja-quemado); border-radius: 5px; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>Thank you</strong> <span class="phonetic">/zank iu/</span><br>Gracias
+                    </div>
+                    <button class="audio-btn" onclick="speak('Thank you')">🔊</button>
+                </div>
+
+                <div style="background: white; padding: 10px; border-left: 5px solid var(--azul-oscuro); border-radius: 5px; text-align: left; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>You're welcome</strong> <span class="phonetic">/iur uel-com/</span><br>De nada
+                    </div>
+                    <button class="audio-btn" onclick="speak('You are welcome')">🔊</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. EXPLORACIÓN VISUAL -->
+        <div class="slide">
+            <h2>Exploración Visual 🕵️‍♀️</h2>
+            <p>Haz clic en los globos de texto ocultos para descubrir cómo se saludan estas personas.</p>
+            
+            <div style="position: relative; width: 300px; height: 300px; background: #e0e0e0; border-radius: 50%; margin: 0 auto; display: flex; justify-content: center; align-items: center;">
+                <!-- Simulación de imagen con iconos -->
+                <span style="font-size: 5rem; margin-right: 20px;">👩</span>
+                <span style="font-size: 5rem; margin-left: 20px;">👨</span>
+
+                <!-- Globo 1 -->
+                <div id="bubble1" onclick="reveal('bubble1', 'Hi! I am Maria.')" style="position: absolute; top: 20px; left: 0; background: white; padding: 10px; border-radius: 10px; border: 2px solid var(--naranja-quemado); cursor: pointer;">
+                    ❓ Clic aquí
+                </div>
+
+                <!-- Globo 2 -->
+                <div id="bubble2" onclick="reveal('bubble2', 'Hello Maria. Nice to meet you.')" style="position: absolute; bottom: 40px; right: -20px; background: white; padding: 10px; border-radius: 10px; border: 2px solid var(--azul-oscuro); cursor: pointer;">
+                    ❓ Clic aquí
+                </div>
+            </div>
+            
+            <p id="exploration-feedback" style="margin-top: 20px; font-weight: bold; height: 30px;"></p>
+        </div>
+
+        <!-- 9. ACTIVIDAD 1: COMPRENSIÓN -->
+        <div class="slide">
+            <h2>📝 Práctica 1: Selección Múltiple</h2>
+            <p>Si son las 8:00 de la mañana, ¿cómo saludas a tu jefe?</p>
+            
+            <div id="q1-options">
+                <button class="quiz-option" onclick="checkAnswer(this, false, 'Good night se usa para despedirse al dormir.')">Good night</button>
+                <button class="quiz-option" onclick="checkAnswer(this, true, '¡Correcto! Good morning es Buenos días.')">Good morning</button>
+                <button class="quiz-option" onclick="checkAnswer(this, false, 'Good afternoon es para la tarde (después de las 12pm).')">Good afternoon</button>
+            </div>
+            
+            <div id="q1-feedback" class="feedback-msg"></div>
+            <button id="q1-retry" class="btn-action" style="display:none;" onclick="resetQuiz('q1')">🔄 Intentar de nuevo</button>
+        </div>
+
+        <!-- 10. JUEGO EDUCATIVO -->
+        <div class="slide">
+            <h2>🎮 Juego: Completa la frase</h2>
+            <p>Elige la palabra que falta en la oración:</p>
+            
+            <div style="font-size: 1.5rem; margin: 20px; padding: 20px; background: white; border-radius: 10px; border: 2px dashed var(--azul-oscuro);">
+                "Hello, my __________ is Juan."
+            </div>
+
+            <div id="game-options" style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn-action" style="background-color: var(--azul-oscuro);" onclick="checkGame(this, false)">Please</button>
+                <button class="btn-action" style="background-color: var(--naranja-quemado);" onclick="checkGame(this, true)">Name</button>
+                <button class="btn-action" style="background-color: var(--azul-oscuro);" onclick="checkGame(this, false)">Bye</button>
+            </div>
+
+            <div id="game-feedback" class="feedback-msg"></div>
+        </div>
+
+        <!-- 11. APLICACIÓN PRÁCTICA -->
+        <div class="slide">
+            <h2>🚀 Aplicación en la Vida Real</h2>
+            <p>Imagina que te llega un mensaje de WhatsApp de un nuevo compañero de trabajo que dice "Hello!".</p>
+            <p>Reflexiona: ¿Qué responderías usando lo aprendido?</p>
+            
+            <div style="background: white; padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+                <p><strong>Opciones sugeridas:</strong></p>
+                <ul style="margin-left: 20px; line-height: 1.8;">
+                    <li>🔹 "Hi!" (Informal y rápido)</li>
+                    <li>🔹 "Good morning" (Si es temprano y quieres ser educado)</li>
+                    <li>🔹 "Hello, my name is..." (Si no te conoce)</li>
+                </ul>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--rojo-ladrillo);">No hay respuesta incorrecta, ¡lo importante es comunicarse!</p>
+        </div>
+
+        <!-- 12. REPASO FINAL -->
+        <div class="slide">
+            <h2>🧠 Repaso Rápido</h2>
+            <p>Antes de terminar, recordemos:</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; width: 100%;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ccc; padding-bottom: 5px;">
+                    <span>👋 Hola</span>
+                    <strong>Hello / Hi</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ccc; padding-bottom: 5px;">
+                    <span>📛 Nombre</span>
+                    <strong>Name</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ccc; padding-bottom: 5px;">
+                    <span>🙏 Por favor</span>
+                    <strong>Please</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 13. METACOGNICIÓN -->
+        <div class="slide">
+            <h2>💭 Reflexión (Metacognición)</h2>
+            <p>Tómate un momento para pensar:</p>
+            
+            <div style="background: #eef; padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                <p>¿Qué palabra te pareció más fácil de pronunciar hoy?</p>
+                <p>¿Te sientes listo para saludar a alguien en inglés?</p>
+            </div>
+            <p>Reconocer tu progreso es parte del aprendizaje.</p>
+        </div>
+
+        <!-- 14. CIERRE -->
+        <div class="slide">
+            <div class="icon-large" style="color: var(--amarillo-dorado);">⭐⭐⭐</div>
+            <h1>¡Excelente trabajo!</h1>
+            <p>Has completado la Lección 2.</p>
+            <p>Recuerda: <em>"Poco a poco se llega lejos"</em>.</p>
+            
+            <button class="btn-action" onclick="location.reload()">🔄 Repasar lección</button>
+            <p style="font-size: 0.8rem; margin-top: 30px; color: #aaa;">Colegio Escolaris - Plan Madurez</p>
+        </div>
+
+    </div>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // --- VARIABLES DE ESTADO ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressBar = document.getElementById('progress-bar');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        // --- INICIALIZACIÓN ---
+        updateSlide();
+
+        // --- NAVEGACIÓN ---
+        function changeSlide(direction) {
+            currentSlide += direction;
+            
+            // Límites
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+
+            updateSlide();
+        }
+
+        function updateSlide() {
+            // Ocultar todas
+            slides.forEach(slide => slide.classList.remove('active'));
+            
+            // Mostrar actual
+            slides[currentSlide].classList.add('active');
+
+            // Actualizar barra de progreso
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Manejo de botones (Deshabilitar extremos)
+            if (currentSlide === 0) {
+                btnPrev.classList.add('disabled');
+            } else {
+                btnPrev.classList.remove('disabled');
+            }
+
+            if (currentSlide === totalSlides - 1) {
+                btnNext.classList.add('disabled');
+            } else {
+                btnNext.classList.remove('disabled');
+            }
+        }
+
+        // --- TEXT-TO-SPEECH (SÍNTESIS DE VOZ) ---
+        function speak(text) {
+            // Cancelar si ya está hablando
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // Inglés Americano
+            utterance.rate = 0.8; // Un poco más lento para principiantes
+            
+            // Intentar buscar una voz en inglés si está disponible
+            const voices = window.speechSynthesis.getVoices();
+            const englishVoice = voices.find(voice => voice.lang.includes('en'));
+            if (englishVoice) {
+                utterance.voice = englishVoice;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- LÓGICA DE EXPLORACIÓN VISUAL ---
+        function reveal(id, text) {
+            const el = document.getElementById(id);
+            el.innerHTML = text;
+            el.style.backgroundColor = '#d4edda';
+            el.style.borderColor = '#28a745';
+            speak(text);
+            document.getElementById('exploration-feedback').innerText = `🔊 Escuchando: "${text}"`;
+        }
+
+        // --- LÓGICA DE QUIZ (ACTIVIDAD 1) ---
+        function checkAnswer(btn, isCorrect, feedbackText) {
+            const parent = btn.parentElement;
+            const buttons = parent.getElementsByClassName('quiz-option');
+            const feedbackEl = document.getElementById('q1-feedback');
+            const retryBtn = document.getElementById('q1-retry');
+
+            // Deshabilitar botones para evitar múltiples clics
+            for (let b of buttons) {
+                b.disabled = true;
+                b.style.opacity = '0.6';
+            }
+
+            feedbackEl.style.display = 'block';
+            feedbackEl.innerText = feedbackText;
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                btn.style.opacity = '1';
+                feedbackEl.className = 'feedback-msg feedback-success';
+                // Reproducir sonido de éxito (opcional, aquí visual)
+            } else {
+                btn.classList.add('incorrect');
+                btn.style.opacity = '1';
+                feedbackEl.className = 'feedback-msg feedback-error';
+                retryBtn.style.display = 'inline-block'; // Mostrar botón de reintentar
+            }
+        }
+
+        function resetQuiz(quizId) {
+            const optionsDiv = document.getElementById(quizId + '-options');
+            const buttons = optionsDiv.getElementsByClassName('quiz-option');
+            const feedbackEl = document.getElementById(quizId + '-feedback');
+            const retryBtn = document.getElementById(quizId + '-retry');
+
+            for (let b of buttons) {
+                b.disabled = false;
+                b.style.opacity = '1';
+                b.classList.remove('correct', 'incorrect');
+            }
+            
+            feedbackEl.style.display = 'none';
+            retryBtn.style.display = 'none';
+        }
+
+        // --- LÓGICA DE JUEGO (ACTIVIDAD 2) ---
+        function checkGame(btn, isCorrect) {
+            const feedbackEl = document.getElementById('game-feedback');
+            feedbackEl.style.display = 'block';
+
+            if (isCorrect) {
+                feedbackEl.innerText = "¡Excelente! 'Name' es la respuesta correcta.";
+                feedbackEl.className = 'feedback-msg feedback-success';
+                speak('My name is Juan');
+            } else {
+                feedbackEl.innerText = "No exactamente. Intenta de nuevo.";
+                feedbackEl.className = 'feedback-msg feedback-error';
+            }
+        }
+
+        // Cargar voces al inicio (fix para Chrome)
+        window.speechSynthesis.getVoices();
+    </script>
+</body>
+</html>
